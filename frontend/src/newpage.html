@@ -1,0 +1,485 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+.rdo-root {
+  --ink: #1a1a18;
+  --paper: #f2efe8;
+  --yellow: #f5c518;
+  --yellow-deep: #d9a600;
+  --red: #c0392b;
+  --line: #3a3a35;
+  --gray: #7a766c;
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 560px;
+  margin: 0 auto;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+}
+
+.rdo-header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.rdo-header::after {
+  content: "";
+  position: absolute;
+  right: -30px; top: -30px;
+  width: 140px; height: 140px;
+  background: var(--yellow);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  opacity: 0.9;
+}
+.rdo-mark {
+  width: 34px; height: 34px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.rdo-title {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  z-index: 1;
+}
+.rdo-sub {
+  font-size: 11.5px;
+  color: #b8b4a8;
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+  z-index: 1;
+}
+
+.rdo-body { padding: 20px; }
+
+.rdo-drop {
+  border: 2px dashed #c9c4b4;
+  border-radius: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: #fbfaf6;
+}
+.rdo-drop:hover, .rdo-drop.drag {
+  border-color: var(--yellow-deep);
+  background: #fdf6de;
+}
+.rdo-drop svg { width: 30px; height: 30px; margin-bottom: 8px; color: var(--gray); }
+.rdo-drop-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+.rdo-drop-sub { font-size: 12px; color: var(--gray); margin-top: 4px; }
+input[type="file"] { display: none; }
+
+.rdo-preview-wrap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #fbfaf6;
+  border: 1px solid #e3dfd0;
+  border-radius: 10px;
+  padding: 10px;
+}
+.rdo-preview-wrap img {
+  width: 56px; height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #ddd8c8;
+}
+.rdo-preview-meta { flex: 1; min-width: 0; }
+.rdo-preview-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdo-preview-change { font-size: 11.5px; color: var(--gray); cursor: pointer; text-decoration: underline; margin-top: 2px; }
+
+.rdo-btn {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 13px;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 18px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 14px;
+  transition: transform 0.08s, filter 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.rdo-btn:active { transform: scale(0.98); }
+.rdo-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.rdo-btn-primary { background: var(--ink); color: var(--yellow); }
+.rdo-btn-primary:hover:not(:disabled) { filter: brightness(1.15); }
+.rdo-btn-gold { background: var(--yellow); color: var(--ink); }
+.rdo-btn-gold:hover:not(:disabled) { filter: brightness(1.05); }
+
+.rdo-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: rdo-spin 0.7s linear infinite;
+}
+@keyframes rdo-spin { to { transform: rotate(360deg); } }
+
+.rdo-error {
+  background: #fbeae7;
+  color: var(--red);
+  border: 1px solid #f0c4bd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  margin-top: 12px;
+}
+
+.rdo-results { margin-top: 18px; }
+.rdo-results-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gray);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rdo-results-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ddd8c8;
+}
+
+.rdo-field {
+  display: grid;
+  grid-template-columns: 22px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid #e5e0d0;
+}
+.rdo-field:last-child { border-bottom: none; }
+.rdo-field-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--yellow-deep);
+  font-weight: 700;
+  background: #1a1a18;
+  color: var(--yellow);
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+}
+.rdo-field-inner { min-width: 0; }
+.rdo-field-label {
+  font-size: 10.5px;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.rdo-field-input {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  border: none;
+  background: transparent;
+  width: 100%;
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+}
+.rdo-field-input:focus {
+  outline: none;
+  border-bottom: 1px solid var(--yellow-deep);
+}
+.rdo-copy-btn {
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  border: 1px solid #ddd8c8;
+  background: #fff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gray);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.rdo-copy-btn:hover { border-color: var(--yellow-deep); color: var(--ink); }
+.rdo-copy-btn.copied { background: var(--yellow); border-color: var(--yellow-deep); color: var(--ink); }
+.rdo-copy-btn svg { width: 14px; height: 14px; }
+
+.rdo-toast {
+  position: fixed;
+  bottom: 18px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: 'Oswald', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 10px 18px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 50;
+}
+.rdo-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.rdo-footer-row { display: flex; gap: 8px; margin-top: 4px; }
+.rdo-footer-row .rdo-btn { margin-top: 0; }
+.rdo-btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.rdo-btn-secondary:hover:not(:disabled) { background: var(--ink); color: var(--yellow); }
+</style>
+
+<div class="rdo-root" id="rdoRoot">
+  <div class="rdo-header">
+    <svg class="rdo-mark" viewBox="0 0 40 40" fill="none">
+      <path d="M4 30 L14 12 L20 22 L26 10 L36 30 Z" fill="#f5c518"/>
+    </svg>
+    <div>
+      <div class="rdo-title">Registro Diario</div>
+      <div class="rdo-sub">Extractor de datos &middot; GIE-FT-13</div>
+    </div>
+  </div>
+
+  <div class="rdo-body">
+    <div id="rdoUploadStage">
+      <label class="rdo-drop" id="rdoDrop" for="rdoFileInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+        <div class="rdo-drop-text">Sube la foto de la orden</div>
+        <div class="rdo-drop-sub">Toca aquí o arrastra la imagen</div>
+      </label>
+      <input type="file" id="rdoFileInput" accept="image/*" capture="environment"/>
+    </div>
+
+    <div id="rdoPreviewStage" style="display:none;">
+      <div class="rdo-preview-wrap">
+        <img id="rdoPreviewImg" src="" alt="preview"/>
+        <div class="rdo-preview-meta">
+          <div class="rdo-preview-name" id="rdoFileName">foto.jpg</div>
+          <div class="rdo-preview-change" id="rdoChangeBtn">Cambiar foto</div>
+        </div>
+      </div>
+      <button class="rdo-btn rdo-btn-primary" id="rdoExtractBtn">Extraer datos</button>
+    </div>
+
+    <div id="rdoErrorBox"></div>
+
+    <div class="rdo-results" id="rdoResults" style="display:none;">
+      <div class="rdo-results-label">Datos extraídos &middot; revisa antes de copiar</div>
+      <div id="rdoFieldsList"></div>
+      <button class="rdo-btn rdo-btn-gold" id="rdoCopyAllBtn">Copiar todo en orden</button>
+      <div class="rdo-footer-row">
+        <button class="rdo-btn rdo-btn-secondary" id="rdoResetBtn">Nueva foto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rdo-toast" id="rdoToast">Copiado</div>
+
+<script>
+(function() {
+  const FIELDS = [
+    { key: 'consecutivo', label: 'Consecutivo' },
+    { key: 'fecha', label: 'Fecha' },
+    { key: 'equipo', label: 'Equipo' },
+    { key: 'operador', label: 'Operador' },
+    { key: 'proyecto', label: 'Proyecto' },
+    { key: 'horometro_inicial', label: 'Horómetro Hora Inicial' },
+    { key: 'horometro_final', label: 'Horómetro Hora Final' },
+  ];
+
+  const root = document.getElementById('rdoRoot');
+  const fileInput = document.getElementById('rdoFileInput');
+  const drop = document.getElementById('rdoDrop');
+  const uploadStage = document.getElementById('rdoUploadStage');
+  const previewStage = document.getElementById('rdoPreviewStage');
+  const previewImg = document.getElementById('rdoPreviewImg');
+  const fileNameEl = document.getElementById('rdoFileName');
+  const changeBtn = document.getElementById('rdoChangeBtn');
+  const extractBtn = document.getElementById('rdoExtractBtn');
+  const errorBox = document.getElementById('rdoErrorBox');
+  const resultsBox = document.getElementById('rdoResults');
+  const fieldsList = document.getElementById('rdoFieldsList');
+  const copyAllBtn = document.getElementById('rdoCopyAllBtn');
+  const resetBtn = document.getElementById('rdoResetBtn');
+  const toast = document.getElementById('rdoToast');
+
+  let base64Data = null;
+  let mediaType = 'image/jpeg';
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+
+  function showError(msg) {
+    errorBox.innerHTML = '<div class="rdo-error">' + msg + '</div>';
+  }
+  function clearError() { errorBox.innerHTML = ''; }
+
+  function resetAll() {
+    base64Data = null;
+    fileInput.value = '';
+    uploadStage.style.display = '';
+    previewStage.style.display = 'none';
+    resultsBox.style.display = 'none';
+    fieldsList.innerHTML = '';
+    clearError();
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    clearError();
+    mediaType = file.type || 'image/jpeg';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      base64Data = e.target.result.split(',')[1];
+      previewImg.src = e.target.result;
+      fileNameEl.textContent = file.name;
+      uploadStage.style.display = 'none';
+      previewStage.style.display = '';
+      resultsBox.style.display = 'none';
+    };
+    reader.onerror = function() { showError('No se pudo leer la imagen. Intenta de nuevo.'); };
+    reader.readAsDataURL(file);
+  }
+
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+  changeBtn.addEventListener('click', () => fileInput.click());
+  resetBtn.addEventListener('click', resetAll);
+
+  ['dragover', 'dragenter'].forEach(evt => {
+    drop.addEventListener(evt, (e) => { e.preventDefault(); drop.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    drop.addEventListener(evt, (e) => { e.preventDefault(); drop.classList.remove('drag'); });
+  });
+  drop.addEventListener('drop', (e) => {
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  function renderFields(data) {
+    fieldsList.innerHTML = '';
+    FIELDS.forEach((f, i) => {
+      const row = document.createElement('div');
+      row.className = 'rdo-field';
+      row.innerHTML = `
+        <div class="rdo-field-num">${i + 1}</div>
+        <div class="rdo-field-inner">
+          <div class="rdo-field-label">${f.label}</div>
+          <input class="rdo-field-input" data-key="${f.key}" value="${(data[f.key] || '').replace(/"/g,'&quot;')}" />
+        </div>
+        <button class="rdo-copy-btn" data-key="${f.key}" title="Copiar ${f.label}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>
+        </button>
+      `;
+      fieldsList.appendChild(row);
+    });
+
+    fieldsList.querySelectorAll('.rdo-copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-key');
+        const input = fieldsList.querySelector(`input[data-key="${key}"]`);
+        navigator.clipboard.writeText(input.value).then(() => {
+          btn.classList.add('copied');
+          showToast('Copiado');
+          setTimeout(() => btn.classList.remove('copied'), 900);
+        });
+      });
+    });
+
+    resultsBox.style.display = '';
+  }
+
+  copyAllBtn.addEventListener('click', () => {
+    const inputs = fieldsList.querySelectorAll('.rdo-field-input');
+    const values = Array.from(inputs).map(i => i.value);
+    navigator.clipboard.writeText(values.join('\n')).then(() => {
+      showToast('Todo copiado, en orden');
+    });
+  });
+
+  extractBtn.addEventListener('click', async () => {
+    if (!base64Data) return;
+    clearError();
+    extractBtn.disabled = true;
+    extractBtn.innerHTML = '<span class="rdo-spinner"></span> Leyendo formulario...';
+
+    const systemPrompt = `Eres un asistente que extrae datos de fotos de formularios "Registro Diario de Operación" de maquinaria pesada (Máquinas Amarillas).
+Extrae EXACTAMENTE estos 7 campos del formulario en la imagen:
+- consecutivo: el número CONSECUTIVO (usualmente en rojo, arriba a la derecha)
+- fecha: el campo FECHA tal como está escrito
+- equipo: el campo EQUIPO
+- operador: el nombre en el campo OPERADOR
+- proyecto: el campo PROYECTO
+- horometro_inicial: el valor de HORÓMETRO - KM INICIAL
+- horometro_final: el valor de HORÓMETRO - KM FINAL
+
+Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin markdown, sin backticks, con exactamente estas claves: consecutivo, fecha, equipo, operador, proyecto, horometro_inicial, horometro_final. Si un campo no se puede leer con certeza, usa un string vacío "" para ese campo. Transcribe los valores manuscritos lo más fielmente posible.`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "image", source: { type: "base64", media_type: mediaType, data: base64Data } },
+                { type: "text", text: "Extrae los 7 campos de esta orden de trabajo y responde solo con el JSON." }
+              ]
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) throw new Error('Error de conexión con el servicio (' + response.status + ')');
+
+      const data = await response.json();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      if (!textBlock) throw new Error('No se recibió respuesta de texto.');
+
+      let clean = textBlock.text.trim().replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+      const parsed = JSON.parse(clean);
+
+      renderFields(parsed);
+    } catch (err) {
+      console.error(err);
+      showError('No se pudieron leer los datos. Verifica que la foto esté clara e intenta de nuevo. (' + err.message + ')');
+    } finally {
+      extractBtn.disabled = false;
+      extractBtn.textContent = 'Extraer datos';
+    }
+  });
+})();
+</script>
